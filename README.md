@@ -61,10 +61,10 @@ Settings are saved in your browser (localStorage).
 
 | Provider | Needs API key? | Speed | Quality | Notes |
 |---|---|---|---|---|
-| **Claude** (Anthropic) | Yes | Fast | High | Recommended. Good at understanding table structures. |
-| **Mistral** | Yes | Fast | High | Good alternative to Claude. |
-| **Kimi** (Moonshot) | Yes | Fast | High | Chinese provider, good multilingual support. |
-| **HuggingFace** | No | Slow | Medium | Runs entirely on your machine. No data leaves your computer. Requires more setup (PyTorch, etc.). |
+| **Claude** (Anthropic) | Yes (Payed) | Fast | Not validated | |
+| **Mistral** | Yes (Free) | Fast | Not validated | Recommended as API has a free tier. |
+| **Kimi** (Moonshot) | Yes (Payed) | Fast | Not validated | Chinese provider. |
+| **HuggingFace** | No | Slow (Depends on hardware) | Not validated | Runs entirely on your machine. No data leaves your computer. Requires more setup (PyTorch, etc.). |
 
 ## What kind of PDFs work?
 
@@ -137,4 +137,3 @@ pipeline/
 - This is a **proof of concept** — not production software. Expect rough edges.
 - No data is stored on disk or sent to external services (except the LLM provider you choose).
 - The visual icon detection is heuristic-based (green pixel counting). It may miss some icons or produce false positives on green-themed PDFs.
-- For best results, use Claude or Mistral with clear, well-structured tables.
