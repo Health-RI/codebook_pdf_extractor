@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Codebook Extractor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/static/style.css?v=2"/>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+<div id="app">
+
+<!-- LEFT PANEL -->
+<div id="lp">
+  <button id="settBtn" title="Settings">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>
+  </button>
+
+  <div id="settDrawer">
+    <div class="sl">Provider</div>
+    <div class="sr">
+      <select class="ss" id="sProvider">
+        <option value="claude">Claude (Anthropic)</option>
+        <option value="mistral">Mistral AI</option>
+        <option value="kimi">Kimi (Moonshot)</option>
+        <option value="huggingface">HuggingFace (Local)</option>
+      </select>
+    </div>
+    <div id="sKeyRow" class="sr">
+      <div class="sl" style="margin-top:0">API Key</div>
+      <input class="si" id="sKey" type="password" placeholder="sk-ant-…"/>
+    </div>
+    <div class="sr">
+      <div class="sl" style="margin-top:0">Model</div>
+      <select class="ss" id="sModel"></select>
+    </div>
+    <div id="sDevRow" class="sr" style="display:none">
+      <div class="sl" style="margin-top:0">Device</div>
+      <select class="ss" id="sDev">
+        <option value="cpu">CPU</option>
+        <option value="cuda">CUDA (GPU)</option>
+        <option value="mps">MPS (Apple)</option>
+      </select>
+    </div>
+    <div class="sl">PDF render scale</div>
+    <div class="sr">
+      <input type="range" id="sScale" min="1" max="3" step="0.5" value="2" style="width:100%"/>
+      <div class="scap" id="sScapLbl">2×</div>
+    </div>
+    <div class="sl">Options</div>
+    <div class="sr">
+      <label class="chk">
+        <input type="checkbox" id="sIcons"/>
+        <span>Detect green checkmark icons</span>
+      </label>
+      <div class="scap">Slower but catches ✅ in table cells. Default: off for speed.</div>
+    </div>
+    <div class="scap" style="margin-top:20px;padding-top:14px;border-top:1px solid #1e293b">
+      Upload a PDF, pick a model, hit run. The app extracts variables and shows where they came from.
+      <br><br>
+      Toggle between Variable Cards, Table View, and CSVW Metadata.
+    </div>
+  </div>
+
+  <div id="uploadArea">
+    <input type="file" id="fileIn" accept=".pdf"/>
+    <div class="dz" id="dz">
+      <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="12" y1="18" x2="12" y2="12"/>
+        <polyline points="9 15 12 12 15 15"/>
+      </svg>
+      <p>Drop PDF or click to upload</p>
+    </div>
+  </div>
+
+  <div id="pdfViewer">
+    <img id="pdfImg" src="" alt="PDF page"/>
+    <div id="hoverTooltip" class="hover-tooltip"></div>
+  </div>
+
+  <div id="pageNav">
+    <button class="nb" id="prevBtn">&#8249;</button>
+    <span id="pgInfo">1 / 1</span>
+    <button class="nb" id="nextBtn">&#8250;</button>
+  </div>
+
+  <div id="hlBadge"></div>
+
+  <button id="reupBtn" title="Upload a different PDF">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="17 8 12 3 7 8"/>
+      <line x1="12" y1="3" x2="12" y2="15"/>
+    </svg>
+  </button>
+</div>
+
+<!-- RIGHT PANEL -->
+<div id="rp">
+  <a id="logoBtn" href="https://www.health-ri.nl/en" target="_blank" rel="noopener">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+    </svg>
+    health&#8209;ri
+  </a>
+
+  <div id="outPH">
+    <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <line x1="3" y1="9" x2="21" y2="9"/>
+      <line x1="9" y1="21" x2="9" y2="9"/>
+    </svg>
+    <p>Upload a PDF, then run extraction</p>
+  </div>
+
+  <div id="progView">
+    <div class="strow" id="sr1"><div class="stdot"></div><span>Parse PDF</span></div>
+    <div class="strow" id="sr2"><div class="stdot"></div><span>Extract variables</span></div>
+    <div class="strow" id="sr3"><div class="stdot"></div><span>Map PDF locations</span></div>
+    <div id="progMsg"></div>
+  </div>
+
+  <div id="resView">
+    <div class="rtbar">
+      <input id="searchInput" placeholder="Filter…" type="text"/>
+      <span id="cntLbl">—</span>
+      <div class="viewToggle">
+        <button class="vtBtn active" data-view="cards" title="Variable Cards">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        </button>
+        <button class="vtBtn" data-view="table" title="Table View">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+        </button>
+        <button class="vtBtn" data-view="csvw" title="CSVW Metadata">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </button>
+        <button class="vtBtn" data-view="raw" title="Raw JSON">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- View containers -->
+    <div id="viewCards" class="viewPane active">
+      <div id="varList"></div>
+    </div>
+    <div id="viewTable" class="viewPane">
+      <div id="tableList"></div>
+    </div>
+    <div id="viewCsvw" class="viewPane">
+      <div id="csvwList"></div>
+    </div>
+    <div id="viewRaw" class="viewPane">
+      <pre id="rawJson"></pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ACTION BAR -->
+<div id="actBar">
+  <button id="runBtn" title="Run extraction">
+    <svg id="iPlay" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></svg>
+    <svg id="iStop" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="display:none"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+  </button>
+  <div class="bsep"></div>
+  <div id="mdWrap">
+    <button id="mdBtn">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span id="mdLbl">claude-sonnet-4</span>
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18,15 12,9 6,15"/></svg>
+    </button>
+    <div id="mdDrop">
+      <div class="dds">
+        <div class="ddsl">Anthropic</div>
+        <div class="ddi" data-prov="claude" data-mod="claude-sonnet-4-20250514" data-lbl="claude-sonnet-4">claude-sonnet-4</div>
+        <div class="ddi" data-prov="claude" data-mod="claude-haiku-4-5-20251001" data-lbl="claude-haiku-4">claude-haiku-4</div>
+      </div>
+      <div class="dds">
+        <div class="ddsl">Mistral</div>
+        <div class="ddi" data-prov="mistral" data-mod="mistral-small-latest" data-lbl="mistral-small">mistral-small</div>
+        <div class="ddi" data-prov="mistral" data-mod="mistral-large-latest" data-lbl="mistral-large">mistral-large</div>
+      </div>
+      <div class="dds">
+        <div class="ddsl">Kimi</div>
+        <div class="ddi" data-prov="kimi" data-mod="kimi-k2.6" data-lbl="kimi-k2.6">kimi-k2.6</div>
+        <div class="ddi" data-prov="kimi" data-mod="kimi-k2.5" data-lbl="kimi-k2.5">kimi-k2.5</div>
+      </div>
+      <div class="dds">
+        <div class="ddsl">HuggingFace</div>
+        <div class="ddi" data-prov="huggingface" data-mod="Qwen/Qwen2.5-3B-Instruct" data-lbl="Qwen2.5-3B">Qwen2.5-3B</div>
+        <div class="ddi" data-prov="huggingface" data-mod="microsoft/Phi-3.5-mini-instruct" data-lbl="Phi-3.5-mini">Phi-3.5-mini</div>
+        <div class="ddi" data-prov="huggingface" data-mod="mistralai/Mistral-7B-Instruct-v0.3" data-lbl="Mistral-7B">Mistral-7B</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="errToast"></div>
+
+<script src="/static/app.js?v=2"></script>
+</body>
+</html>
